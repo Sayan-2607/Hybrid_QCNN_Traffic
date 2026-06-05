@@ -1,0 +1,116 @@
+# =============================================================
+# Hybrid Quantum-Classical CNN Configuration
+# IIT-Standard Research Configuration
+# =============================================================
+
+project:
+  name: "HQC-CNN Traffic Sign Recognition"
+  version: "1.0.0"
+  seed: 42
+  device: "cpu"
+
+dataset:
+  name: "GTSRB"
+  root: "./data/GTSRB"
+  num_classes: 43
+  image_size: 32
+  channels: 3
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  num_workers: 0
+
+quantum:
+  n_qubits: 8
+  n_layers: 4
+  encoding: "angle"
+  ansatz: "hardware_efficient"
+  backend: "pennylane"
+  diff_method: "backprop"
+  shots: null
+  noise_model: null
+  measurement: "expectation"
+  observables: "PauliZ"
+
+backbone:
+  name: "custom_cnn"
+  pretrained: false
+  freeze_backbone: false
+  conv_channels: [32, 64, 128]
+  kernel_size: 3
+  use_batch_norm: true
+  dropout_rate: 0.3
+  feature_dim: 256
+
+model:
+  type: "hybrid_qcnn"
+  quantum_output_dim: 8
+  classical_head_dims: [256, 128]
+  dropout_rate: 0.4
+  use_quantum: true
+
+training:
+  epochs: 50
+  batch_size: 64
+  learning_rate: 0.001
+  quantum_lr: 0.01
+  weight_decay: 0.0001
+  optimizer: "adam"
+  scheduler: "cosine"
+  warmup_epochs: 5
+  gradient_clip: 1.0
+  early_stopping:
+    enabled: true
+    patience: 10
+    min_delta: 0.0001
+
+loss:
+  type: "cross_entropy"
+  label_smoothing: 0.1
+  focal_gamma: 2.0
+
+augmentation:
+  train:
+    random_crop: true
+    crop_size: 32
+    padding: 4
+    horizontal_flip: false
+    rotation: 15
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.2
+    gaussian_noise: 0.01
+    perspective: 0.1
+    normalize:
+      mean: [0.3403, 0.3121, 0.3214]
+      std: [0.2724, 0.2608, 0.2669]
+  val:
+    normalize:
+      mean: [0.3403, 0.3121, 0.3214]
+      std: [0.2724, 0.2608, 0.2669]
+
+checkpoint:
+  save_dir: "./results/checkpoints"
+  save_every: 5
+  keep_best: 3
+  metric: "val_accuracy"
+
+logging:
+  log_dir: "./results/logs"
+  tensorboard: true
+  wandb: false
+  wandb_project: "hqc-cnn-traffic"
+  log_interval: 10
+  verbose: true
+
+evaluation:
+  metrics: ["accuracy", "top5_accuracy", "f1_macro", "confusion_matrix"]
+  save_predictions: true
+  visualize_circuits: true
+  grad_cam: true
+
+ablation:
+  vary_n_qubits: [4, 6, 8, 10, 12]
+  vary_n_layers: [1, 2, 4, 6, 8]
+  vary_encoding: ["angle", "amplitude", "iqp"]
+  vary_ansatz: ["hardware_efficient", "strongly_entangling"]

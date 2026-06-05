@@ -1,0 +1,136 @@
+ablation:
+  vary_ansatz:
+  - hardware_efficient
+  - strongly_entangling
+  vary_encoding:
+  - angle
+  - amplitude
+  - iqp
+  vary_n_layers:
+  - 1
+  - 2
+  - 4
+  - 6
+  - 8
+  vary_n_qubits:
+  - 4
+  - 6
+  - 8
+  - 10
+  - 12
+augmentation:
+  train:
+    brightness: 0.2
+    contrast: 0.2
+    crop_size: 32
+    gaussian_noise: 0.01
+    horizontal_flip: false
+    normalize:
+      mean:
+      - 0.3403
+      - 0.3121
+      - 0.3214
+      std:
+      - 0.2724
+      - 0.2608
+      - 0.2669
+    padding: 4
+    perspective: 0.1
+    random_crop: true
+    rotation: 15
+    saturation: 0.2
+  val:
+    normalize:
+      mean:
+      - 0.3403
+      - 0.3121
+      - 0.3214
+      std:
+      - 0.2724
+      - 0.2608
+      - 0.2669
+backbone:
+  conv_channels:
+  - 32
+  - 64
+  - 128
+  dropout_rate: 0.3
+  feature_dim: 256
+  freeze_backbone: false
+  kernel_size: 3
+  name: custom_cnn
+  pretrained: false
+  use_batch_norm: true
+checkpoint:
+  keep_best: 3
+  metric: val_accuracy
+  save_dir: ./results/checkpoints
+  save_every: 5
+dataset:
+  channels: 3
+  image_size: 32
+  name: GTSRB
+  num_classes: 43
+  num_workers: 0
+  root: ./data/GTSRB
+  test_split: 0.1
+  train_split: 0.8
+  val_split: 0.1
+evaluation:
+  grad_cam: true
+  metrics:
+  - accuracy
+  - top5_accuracy
+  - f1_macro
+  - confusion_matrix
+  save_predictions: true
+  visualize_circuits: true
+logging:
+  log_dir: ./results/logs
+  log_interval: 10
+  tensorboard: true
+  verbose: true
+  wandb: false
+  wandb_project: hqc-cnn-traffic
+loss:
+  focal_gamma: 2.0
+  label_smoothing: 0.1
+  type: cross_entropy
+model:
+  classical_head_dims:
+  - 256
+  - 128
+  dropout_rate: 0.4
+  quantum_output_dim: 8
+  type: hybrid_qcnn
+  use_quantum: true
+project:
+  device: cpu
+  name: HQC-CNN Traffic Sign Recognition
+  seed: 42
+  version: 1.0.0
+quantum:
+  ansatz: hardware_efficient
+  backend: pennylane
+  diff_method: parameter-shift
+  encoding: angle
+  measurement: expectation
+  n_layers: 4
+  n_qubits: 8
+  noise_model: null
+  observables: PauliZ
+  shots: null
+training:
+  batch_size: 64
+  early_stopping:
+    enabled: true
+    min_delta: 0.0001
+    patience: 10
+  epochs: 50
+  gradient_clip: 1.0
+  learning_rate: 0.001
+  optimizer: adam
+  quantum_lr: 0.01
+  scheduler: cosine
+  warmup_epochs: 5
+  weight_decay: 0.0001
